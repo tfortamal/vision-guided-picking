@@ -1,0 +1,70 @@
+{
+  "camera_calibration": {
+    "views": 25,
+    "rms_px": 0.16748758568254024,
+    "focal_error_pct": 0.07232625127147685,
+    "centre_error_px": 0.9066282593749974
+  },
+  "conveyor_calibration": {
+    "marks": 5,
+    "mm_per_count": 0.050304228938183315,
+    "mm_per_count_true": 0.0503,
+    "scale_error_pct": 0.008407431775979543,
+    "datasheet_scale_error_pct": 0.5964214711729517,
+    "direction_error_deg": 0.02048687371913002,
+    "belt_height_error_mm": 0.006393494187427462
+  },
+  "camera_to_robot_calibration": {
+    "markers": 9,
+    "rms_px": 0.6097054857960122,
+    "camera_position_error_mm": 7.288930765024398,
+    "camera_rotation_error_deg": 0.5057491807449571
+  },
+  "runtime": {
+    "boxes": 150,
+    "detected": 150,
+    "product_from_size_correct": 150,
+    "belt_speed_m_s": 0.3,
+    "belt_speed_drift_pct": 12,
+    "belt_stops": 2,
+    "distance_camera_to_pick_m": 0.7,
+    "xy_error_mm": {
+      "Pick where the camera saw it (no tracking)": {
+        "mean": 698.2103524835235,
+        "p95": 726.7498660577368,
+        "max": 729.0690663982565
+      },
+      "Timestamp x nominal speed (average latency removed)": {
+        "mean": 44.426513208593036,
+        "p95": 51.3744680239862,
+        "max": 820.0823235311905
+      },
+      "Encoder tracking, datasheet mm/count": {
+        "mean": 3.65435491947615,
+        "p95": 3.835658350125489,
+        "max": 3.928085694014011
+      },
+      "Encoder tracking, box height ignored (parallax)": {
+        "mean": 9.745504208618486,
+        "p95": 20.74631359220032,
+        "max": 25.669894932503375
+      },
+      "Encoder tracking, calibrated (final)": {
+        "mean": 0.7909051991395654,
+        "p95": 1.0825096792729838,
+        "max": 1.1453271337028932
+      }
+    },
+    "z_error_mm": {
+      "mean": 0.006393494187410993,
+      "p95": 0.006393494187420523,
+      "max": 0.006393494187420523
+    },
+    "angle_error_deg": {
+      "mean": 0.0631252991924931,
+      "p95": 0.15478679873349457,
+      "max": 0.2600663897023452
+    },
+    "example_message": "PICK,BOX-001,B,494.0,726.9,200.0,53.9,15908"
+  }
+}

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+media/demo_raw.mp4
+results/real/snap_*
+config/camera_calibration.npz
+.DS_Store
+printables/preview_page*.png

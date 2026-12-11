@@ -1,0 +1,152 @@
+\documentclass[10.5pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{soft}{HTML}{EAF1F8}
+\setlist{leftmargin=1.2em,itemsep=1pt,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.08}
+
+\begin{document}
+
+{\LARGE\bfseries\color{accent} Vision-Guided Picking from a Moving Conveyor}\par\vspace{3pt}
+{\large How a fixed camera tells a robot where to pick: camera calibration, camera-to-robot calibration and conveyor tracking}\par\vspace{4pt}
+{\small Tamal Das \quad\textbullet\quad December 2026 \quad\textbullet\quad Code: \href{https://github.com/tfortamal/vision-guided-picking}{github.com/tfortamal/vision-guided-picking}}
+
+\vspace{6pt}
+\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{3pt}
+\textbf{The question:} a camera detects a box on a conveyor. How does the robot know exactly where to pick it?\par
+\textbf{The answer:} the camera never gives the robot pixels. Three calibrations, done once at setup, turn a pixel into a position in the \emph{robot's own coordinate frame}. The conveyor encoder then keeps that position up to date while the box travels to the robot.\vspace{3pt}}}
+
+\section*{The cell}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+  % belt
+  \fill[gray!35] (0,0) rectangle (13,0.35);
+  \draw[thick] (0,0) -- (13,0); \draw[thick] (0,0.35) -- (13,0.35);
+  \draw[->,very thick,accent] (0.2,-0.45) -- (1.4,-0.45) node[right,black]{belt flow};
+  % encoder
+  \draw[fill=white] (0.6,0.175) circle (0.22); \fill (0.6,0.175) circle (0.04);
+  \node[below=6pt] at (0.6,-0.7) {\shortstack{encoder on\\the roller}};
+  % photo eye
+  \draw[thick] (2.2,0.35) -- (2.2,1.0); \fill[red!70!black] (2.2,1.0) circle (0.07); \node[above] at (2.0,1.05) {\shortstack{photo-eye\\(trigger)}};
+  % boxes
+  \fill[orange!45] (3.3,0.35) rectangle (4.3,0.95); \fill[orange!45] (7.4,0.35) rectangle (8.2,0.8);
+  % camera
+  \draw[fill=accent!80] (3.55,3.2) rectangle (4.05,3.6);
+  \draw[thick] (3.8,3.6) -- (3.8,4.0) -- (5.6,4.0) -- (5.6,0.35);
+  \draw[dashed,accent] (3.8,3.2) -- (2.6,0.35); \draw[dashed,accent] (3.8,3.2) -- (5.0,0.35);
+  \node[right] at (5.75,3.4) {\shortstack[l]{fixed camera\\(looks down at the belt)}};
+  % robot
+  \draw[fill=gray!60] (10.6,0.35) rectangle (11.4,-0.2);
+  \draw[line width=5pt,gray!70] (11,0.35) -- (11.4,2.2) -- (9.6,2.6) -- (9.4,1.4);
+  \fill[black] (9.4,1.4) circle (0.08);
+  \node[right] at (11.5,2.2) {robot};
+  % lines
+  \draw[densely dotted] (3.8,-0.3) -- (3.8,0.35); \node[below] at (3.8,-0.3) {camera line};
+  \draw[densely dotted] (9.4,-0.3) -- (9.4,1.4); \node[below] at (9.4,-0.3) {pick line};
+  \draw[<->] (3.8,-1.15) -- node[below]{700 mm of belt travel} (9.4,-1.15);
+\end{tikzpicture}
+\end{center}
+
+\section*{The chain from pixel to pick}
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,>=Stealth,font=\small,
+  box/.style={draw=accent,fill=soft,rounded corners=2pt,align=center,minimum height=12mm,text width=26mm},
+  lbl/.style={font=\footnotesize\itshape,align=center,text width=17mm}]
+  \node[box] (a) {box outline\\in pixels};
+  \node[box,right=18mm of a] (b) {ray from the\\camera centre};
+  \node[box,right=18mm of b] (c) {position in the\\robot frame (mm)\\+ encoder count};
+  \node[box,right=18mm of c] (d) {pick target\\now};
+  \draw[->,thick] (a) -- node[above,lbl,yshift=2pt]{\textbf{1} camera\\calibration} (b);
+  \draw[->,thick] (b) -- node[above,lbl,yshift=2pt]{\textbf{3} camera-to-\\robot\\calibration} (c);
+  \draw[->,thick] (c) -- node[above,lbl,yshift=2pt]{\textbf{2} conveyor\\calibration} (d);
+\end{tikzpicture}
+\end{center}
+
+\section{Camera calibration (intrinsics)}
+\textbf{What it finds:} the focal length, the optical centre and the lens distortion. A pixel can only be turned into a direction in space once these are known, and an uncorrected lens bends straight lines.\\
+\textbf{How:} show a printed checkerboard to the camera in 20 to 25 different positions and angles. OpenCV finds the corners (\texttt{findChessboardCorners}) and solves for the lens (\texttt{calibrateCamera}).\\
+\textbf{Check:} the RMS reprojection error should be below about 0.5 pixels. \textbf{Result: 0.17 px}; focal length within 0.07\%.
+
+\section{Conveyor calibration}
+\textbf{What it finds:} the direction the belt moves in the robot's frame, and how many millimetres the belt moves per encoder count.\\
+\textbf{How:} put a mark on the belt and touch it with the robot's tool centre point (TCP). Run the belt about 600 mm, then touch the same mark again. The two points give the direction; the distance divided by the encoder counts gives mm per count. Repeat on a few marks and average. This is the standard set-up step for ABB Conveyor Tracking and Fanuc Line Tracking.\\
+\textbf{Why measure it:} the datasheet scale ignores roller wear and belt stretch. In the test, the datasheet value was 0.6\% off, which is already a 4 mm error over 700 mm. \textbf{Result: scale within 0.01\%, direction within 0.02$^{\circ}$.}
+
+\section{Camera-to-robot calibration (extrinsics, eye-to-hand)}
+\textbf{What it finds:} where the camera sits in the robot's base frame (position and rotation). This is the link between ``what the camera sees'' and ``where the robot goes''.\\
+\textbf{How:} lay a sheet with nine ArUco markers on the belt under the camera. Take an image and latch the encoder count. Run the belt until the sheet is within the robot's reach, and touch each marker centre with the TCP. Subtract the belt travel (step 2) to know where each marker was when the image was taken. Now each marker is known in both pixels and robot millimetres, and OpenCV's \texttt{solvePnP} finds the camera pose. This is the same idea as teaching an ABB work object from three points, and as a vision grid calibration on a conveyor.\\
+\textbf{Check:} reproject the touched points into the image. \textbf{Result: 0.61 px RMS.} For a flat scene, a homography from four or more touched points does the same job; the shelf version of this project uses that.
+
+\begin{center}
+\includegraphics[width=0.49\linewidth]{../media/conveyor/2_calibration_sheet.png}\hfill
+\includegraphics[width=0.49\linewidth]{../media/conveyor/3_runtime_detection.png}\\[2pt]
+{\footnotesize Left: calibration sheet; green = detected marker centres, red = touched points projected back through the calibration. Right: a box detected at runtime, with the values sent to the robot.}
+\end{center}
+
+\section{Runtime: detection and coordinate handover}
+\begin{enumerate}[label=\arabic*.]
+\item A photo-eye triggers the camera. \textbf{The encoder count is latched at the moment of exposure}, by the same hardware signal.
+\item The vision system finds the top face of the box and converts its outline from pixels to millimetres in the robot frame, on the plane of the box top (belt height + box height). The centre and the angle are measured there. The product, and so its height, is confirmed from the measured size.
+\item It sends the robot one line, in the robot base frame:\\
+\texttt{PICK,BOX-001,B,494.0,726.9,200.0,53.9,15908}\\
+{\small (box, product, x, y, z in mm, rotation in degrees, latched encoder count), over a TCP socket or through the PLC (Profinet or EtherNet/IP).}
+\end{enumerate}
+\textbf{Why the height matters:} the camera sees the top of a tall box closer to the lens, so mapping it onto the belt plane shifts it outwards (parallax). Ignoring the height gave \textbf{10 mm mean and 26 mm worst-case} error.
+
+\section{Conveyor tracking}
+The message can arrive late; it does not matter. The robot adds the belt travel since the latched count:
+\begin{center}
+\colorbox{soft}{\textbf{position now} = position in the image + belt direction $\times$ (count now $-$ count at image) $\times$ mm per count}
+\end{center}
+The robot controller keeps a queue of these targets, follows the belt during the pick, and flags any box that leaves the pick window before it is picked.\\
+\textbf{Why an encoder and not a clock:} at 0.3 m/s, 60 ms of image delay is already 18 mm, and belt speed drifts and stops. An encoder measures the belt's travel, not time.
+
+\needspace{14\baselineskip}
+\section{Results}
+150 boxes of three products, belt at 0.3 m/s with $\pm$12\% speed drift and two stops, pick line 700 mm downstream of the camera. Error of the pick position against the true box position:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Method & Mean & 95th pct & Worst \\
+\midrule
+Pick where the camera saw the box (no tracking) & 698 mm & 727 mm & 729 mm \\
+Timestamp $\times$ nominal belt speed & 44 mm & 51 mm & 820 mm \\
+Encoder tracking, datasheet mm per count & 3.7 mm & 3.8 mm & 3.9 mm \\
+Encoder tracking, box height ignored & 9.7 mm & 20.7 mm & 25.7 mm \\
+\textbf{Encoder tracking, all three calibrations} & \textbf{0.8 mm} & \textbf{1.1 mm} & \textbf{1.1 mm} \\
+\bottomrule
+\end{tabular}
+\end{center}
+All 150 boxes detected and identified; angle error 0.06$^{\circ}$ mean, 0.26$^{\circ}$ worst. The 820 mm worst case for the timestamp method is a box that was in transit while the belt stopped.
+
+\section{Keeping it accurate on a real line}
+\begin{itemize}
+\item \textbf{Check, do not assume:} place a test box at a known position each shift and compare; re-run step 3 if the camera is knocked.
+\item \textbf{Exposure:} short enough that the belt barely moves during it (1 ms at 0.3 m/s is 0.3 mm), with steady lighting.
+\item \textbf{Never guess:} a box that cannot be measured is flagged and left to pass, not picked at a guessed position.
+\end{itemize}
+
+\section{What I built, and its limits}
+Python and OpenCV, with 141 automated tests. The cell (camera, lens, belt, encoder, boxes) is simulated so that every number above can be checked against the ground truth; the calibration and vision code only see what a real cell would give them: images, encoder counts, and points touched with 0.25 mm teaching error. The camera images are synthetic, and the next step is to run the same code with a real camera and belt.
+The repository also contains the first version of this work: a camera-guided robot sorting boxes on a shelf, with the shelf taught into the robot's frame from three points and a simulated ABB IRB 120 carrying out the moves.
+
+\end{document}

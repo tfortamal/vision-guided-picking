@@ -1,0 +1,47 @@
+seed 4
+plan (9 moves):
+  1. BOX-05 S9 -> S5
+  2. BOX-01 S4 -> S9
+  3. BOX-04 S7 -> S4
+  4. BOX-07 S8 -> S7
+  5. BOX-08 S1 -> S8
+  6. BOX-01 S9 -> S1
+  7. BOX-03 S6 -> S9
+  8. BOX-06 S3 -> S6
+  9. BOX-03 S9 -> S3
+events:
+  camera calibrated to shelf from 4 ArUco markers
+  hand in view: readings ignored until stable
+  occupancy confirmed for all 9 slots
+  plan: 9 moves
+  [   7.68s] BOX-05 removed from S9
+  [   9.92s] BOX-05 placed in S5
+  move 1 verified by camera: BOX-05 in S5
+  [  13.52s] BOX-01 removed from S4
+  [  15.88s] BOX-01 placed in S9
+  move 2 verified by camera: BOX-01 in S9
+  [  21.68s] BOX-04 placed in S4
+  [  22.16s] BOX-04 removed from S7
+  move 3 verified by camera: BOX-04 in S4
+  [  25.28s] BOX-07 removed from S8
+  [  27.60s] BOX-07 placed in S7
+  move 4 verified by camera: BOX-07 in S7
+  [  31.04s] BOX-08 removed from S1
+  [  33.52s] BOX-08 placed in S8
+  move 5 verified by camera: BOX-08 in S8
+  [  36.96s] BOX-01 removed from S9
+  [  39.36s] BOX-01 placed in S1
+  move 6 verified by camera: BOX-01 in S1
+  [  42.92s] BOX-03 removed from S6
+  [  45.48s] BOX-03 placed in S9
+  move 7 verified by camera: BOX-03 in S9
+  [  48.80s] BOX-06 removed from S3
+  [  51.16s] BOX-06 placed in S6
+  [  51.28s] S7 re-scanned: BOX-07
+  move 8 verified by camera: BOX-06 in S6
+  [  54.72s] BOX-03 removed from S9
+  [  57.08s] BOX-03 placed in S3
+  move 9 verified by camera: BOX-03 in S3
+  done: sorted=True, max IK error 0.05 mm
+stats: {'frames': 1498, 'skipped': 1, 'ik_mm': np.float64(0.04989748180393903), 'verified': 9, 'seconds_to_render': 533.7, 'video_seconds': 59.9}
+sorted: True

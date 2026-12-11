@@ -1,0 +1,16 @@
+# Shelf frame -> robot base frame.
+#
+# Defined the way an ABB work object (user frame) is taught: jog the robot's
+# tool tip to three points on the shelf and record them in the ROBOT BASE
+# frame (metres):
+#   origin : the shelf frame origin (top-left corner of marker 0)
+#   x_point: any point further along the shelf's +x edge (to the right)
+#   y_point: any point in the shelf face below the origin (+y direction)
+# The frame is then built from these three points (see transforms.py).
+#
+# In the simulation the shelf face stands 0.45 m in front of the robot, its
+# centre 0.45 m above the floor. On a real cell these come from teaching.
+
+origin:  [0.450,  0.225, 0.660]
+x_point: [0.450, -0.175, 0.660]
+y_point: [0.450,  0.225, 0.300]

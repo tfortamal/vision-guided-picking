@@ -1,0 +1,7 @@
+opencv-contrib-python>=4.8   # ArUco, WeChat QR decoder, barcode reader
+numpy
+pyyaml
+pybullet                     # on macOS + recent Xcode: CFLAGS="-Dfdopen=fdopen" pip install pybullet
+python-barcode               # EAN-13 labels for the 1D comparison
+pillow                       # printable PDF
+pytest

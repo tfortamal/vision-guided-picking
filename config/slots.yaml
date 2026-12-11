@@ -1,0 +1,40 @@
+# Shelf geometry in the SHELF FRAME (millimetres).
+# Origin: top-left corner of ArUco marker 0. x to the right, y down (as seen
+# from the front / from the camera), z into the shelf (depth).
+#
+# For the real mock-up: build the shelf, then MEASURE and overwrite these
+# numbers. Everything else in the pipeline is derived from this file.
+
+shelf:
+  width_mm: 450
+  height_mm: 420
+  slot_depth_mm: 150
+
+markers:
+  dictionary: DICT_4X4_50
+  size_mm: 40            # printed black square edge, measure after printing
+  # top-left corner of each marker, in shelf mm
+  positions:
+    0: [0, 0]            # top-left
+    1: [410, 0]          # top-right
+    2: [410, 380]        # bottom-right
+    3: [0, 380]          # bottom-left
+
+# Each slot: top-left corner (x, y) and size (w, h) of the slot OPENING in mm,
+# plus the box ID that belongs there. A slot with target null is a buffer.
+slots:
+  - {id: S1, x: 50,  y: 50,  w: 110, h: 100, target: BOX-01}
+  - {id: S2, x: 170, y: 50,  w: 110, h: 100, target: BOX-02}
+  - {id: S3, x: 290, y: 50,  w: 110, h: 100, target: BOX-03}
+  - {id: S4, x: 50,  y: 160, w: 110, h: 100, target: BOX-04}
+  - {id: S5, x: 170, y: 160, w: 110, h: 100, target: BOX-05}
+  - {id: S6, x: 290, y: 160, w: 110, h: 100, target: BOX-06}
+  - {id: S7, x: 50,  y: 270, w: 110, h: 100, target: BOX-07}
+  - {id: S8, x: 170, y: 270, w: 110, h: 100, target: BOX-08}
+  - {id: S9, x: 290, y: 270, w: 110, h: 100, target: null}   # buffer slot
+
+# Box front label printed on card (mm)
+label:
+  width_mm: 80
+  height_mm: 80
+  code_mm: 50            # QR / barcode edge length on the label
